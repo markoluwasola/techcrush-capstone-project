@@ -56,3 +56,44 @@ Set up Docker.
 2. Create an access token (Account Settings, then Personal access tokens, then Generate new token). It is a password-like key for tools and pipelines, and I will keep it private and never put it in the repo.
 3. In the VS Code terminal, run `docker --version` to check that Docker is installed, then `docker run hello-world` to confirm it works.
 4. Take a screenshot of the "Hello from Docker!" message as `screenshots/day02-docker-works.png`.
+
+---
+
+## Day 2: Docker setup
+**Date:** 28 Nov 2026 (finished the write-up on 1 Dec 2026)
+**Project:** Both
+
+**Today's task:**
+Today is day 2 of my TechCrush capstone project. My task was to set up Docker and make sure it actually works on my laptop before I start building anything. I also had to take screenshots as evidence.
+
+**What I did:**
+- Installed Docker Desktop (version 4.100.1, Docker 29.9.3).
+- Hit a prerequisite error during the install, so I opened PowerShell as administrator and ran `wsl --install`, restarted my laptop, then reinstalled Docker Desktop with the Per-user option and WSL 2.
+- Ran `docker --version` to check that Docker was installed.
+- Ran `docker info --format '{{.ServerVersion}}'` to check that the Docker engine was running.
+- Ran `docker run hello-world` to confirm Docker could download an image and start a container.
+- Took screenshots of the terminal and Docker Desktop as evidence.
+
+**What I used:**
+- Docker Desktop, PowerShell, and WSL 2 (Windows Subsystem for Linux, the feature that lets Docker run Linux containers on Windows).
+- `wsl --install` to enable the Linux feature Docker needs.
+- `docker --version`, `docker info --format '{{.ServerVersion}}'` and `docker run hello-world` to check each part.
+
+**What I found out:**
+- Docker has two parts that have to work together: the Docker Desktop app with its engine, and the `docker` command in the terminal. If Docker Desktop is not open, the command cannot reach the engine.
+- An image is like a template, and a container is a running copy made from that image.
+- `docker run hello-world` downloaded the image, created a container, printed the message, and then the container stopped because its one job was finished.
+- I found out that doing is how you actually know whether you know something or not. In class I was very confident it was easy, but when I tried it myself I had to search up a lot.
+
+**What gave me issues:**
+- `docker` was not recognised at first because Docker was not installed on my laptop.
+- The Docker installer said “One prerequisite is not fulfilled”. The missing piece was the Virtual Machine Platform feature.
+- I fixed that by running `wsl --install` in administrator PowerShell, restarting, and then reinstalling Docker Desktop with the Per-user option and WSL 2.
+- `docker run hello-world` then failed with “failed to connect to the docker API” because Docker Desktop was not open. Opening Docker Desktop and waiting for the engine to start fixed it.
+
+**Evidence:**
+- `screenshots/day02-docker-works.png`: the terminal showing `docker --version`, the engine version from `docker info`, and the “Hello from Docker!” message.
+- `screenshots/day02-docker-desktop.png`: Docker Desktop open with the engine running.
+
+**Next up:**
+Day 3: Worksheet 2.1 — tier boundaries for FormFlow. Write the app sentence, the three “owns” lines, and the three “must never” lines.
