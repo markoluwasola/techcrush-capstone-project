@@ -47,15 +47,15 @@ I used `mkdir` to make the folders, `cd` to move through them, and a command I l
 - Nothing gave me any issues today (so far).
 
 **Evidence:**
-- `screenshots/day01-folder-structure.png`: the project folders and files created in VS Code
-- `screenshots/day01-github-repo.png`: the repo on GitHub showing the same folders
+- `docs/Screenshots/d1-folder-structure.png`: the project folders and files created in VS Code
+- `docs/Screenshots/d1-github-repo.png`: the repo on GitHub showing the same folders
 
 **Next up (Day 2, Wed 25 Nov, about 20 minutes):**
 Set up Docker.
 1. Create a free account at hub.docker.com. Docker Hub is the online store where my app's images will be kept.
 2. Create an access token (Account Settings, then Personal access tokens, then Generate new token). It is a password-like key for tools and pipelines, and I will keep it private and never put it in the repo.
 3. In the VS Code terminal, run `docker --version` to check that Docker is installed, then `docker run hello-world` to confirm it works.
-4. Take a screenshot of the "Hello from Docker!" message as `screenshots/day02-docker-works.png`.
+4. Take a screenshot of the "Hello from Docker!" message as `docs/Screenshots/d2-docker-works.png`.
 
 ---
 
@@ -92,8 +92,8 @@ Today is day 2 of my TechCrush capstone project. My task was to set up Docker an
 - `docker run hello-world` then failed with “failed to connect to the docker API” because Docker Desktop was not open. Opening Docker Desktop and waiting for the engine to start fixed it.
 
 **Evidence:**
-- `screenshots/day02-docker-works.png`: the terminal showing `docker --version`, the engine version from `docker info`, and the “Hello from Docker!” message.
-- `screenshots/day02-docker-desktop.png`: Docker Desktop open with the engine running.
+- `docs/Screenshots/d2-docker-works.png`: the terminal showing `docker --version`, the engine version from `docker info`, and the “Hello from Docker!” message.
+- `docs/Screenshots/d2-docker-desktop.png`: Docker Desktop open with the engine running.
 
 **Next up:**
 Day 3: Worksheet 2.1 — tier boundaries for FormFlow. Write the app sentence, the three “owns” lines, and the three “must never” lines.
