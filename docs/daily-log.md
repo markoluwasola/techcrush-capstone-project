@@ -97,3 +97,47 @@ Today is day 2 of my TechCrush capstone project. My task was to set up Docker an
 
 **Next up:**
 Day 3: Worksheet 2.1 — tier boundaries for FormFlow. Write the app sentence, the three “owns” lines, and the three “must never” lines.
+---
+
+## Day 3: FormFlow running locally, and the deployment VM created
+**Date:** 6 Dec 2026
+**Project:** Project 1 (Dockerized 3-tier app with CI/CD)
+
+**Today's task:**
+Get all three parts of FormFlow (frontend, backend, database) running on my own laptop from the starter folder, prove that only the frontend is reachable from outside, and take screenshots. I also created the Linux server that will host the app.
+
+**What I did:**
+- Copied the instructor's `formflow` starter folder into my existing capstone repo, so my Git history and daily log stayed in one place. I deleted the empty `app` folder from Day 1 because the real tiers are `frontend`, `backend` and the `db` service.
+- Created `.env` with my Docker ID, the database name, the database user, a 24-character password and port 80. `.env` is listed in `.gitignore`, so Git never sees it.
+- Ran `docker compose up --build -d`. Docker pulled `postgres:16-alpine`, built my backend image from `python:3.12-slim` with Flask, gunicorn and psycopg2, and built my frontend image from `nginx:1.27-alpine`.
+- Ran `docker compose ps` and confirmed the database and backend were `healthy` and the frontend was up on `0.0.0.0:80`.
+- Opened `http://localhost`, typed a name, an email and a message, and pressed Send. The message was saved and appeared under "Latest messages", and the footer showed `local-dev` for both the frontend and the backend.
+- Ran `curl http://localhost/api/health`, `curl http://localhost/api/version`, and `curl -m 5 http://localhost:5000/api/health`.
+- Created an Ubuntu 24.04 server on AWS EC2 (`t3.small`, x86_64) with a security group that opens port 80 to the world and port 22 for deploys, and attached an Elastic IP so the address does not change.
+- Installed Docker on that server with the starter's `deploy/vm-setup.sh`, and confirmed `docker run hello-world` worked there.
+
+**What I used:**
+- `docker compose up --build -d` to build both images and start all three containers in the background.
+- `docker compose ps` to read the health of each container.
+- `curl` to test the API from outside the containers.
+- `docker compose down` to stop everything without deleting the database volume.
+- AWS CLI: `run-instances`, `authorize-security-group-ingress`, `allocate-address` and `associate-address`.
+
+**What I found out:**
+- The three containers sit on two networks. `frontend_net` joins the frontend to the backend. `backend_net` joins the backend to the database and is marked `internal`, so it has no route to the internet at all.
+- Only the frontend publishes a port (`80:80`). The backend and database show `5000/tcp` and `5432/tcp` with no host side, which means they are reachable only from inside the Docker networks.
+- `curl` to `localhost:5000` failing is the proof, not a fault. A refused connection means nothing is listening on that port from outside.
+- The footer is not decoration. It is one of the four ways to answer "which version is running?", and it reads from the same tag the image was built with.
+- `docker compose down` keeps the data because the database writes to a named volume (`db_data`). Only `down -v` deletes it.
+
+**What gave me issues:**
+- Docker Desktop refused to start with "Windows hypervisor is not running". My CPU had virtualization switched on in firmware, but Windows itself was not launching its hypervisor. The boot setting `hypervisorlaunchtype` was `Off`. I changed it with `bcdedit /set hypervisorlaunchtype auto` in an administrator PowerShell and restarted the laptop. My first restart did nothing because the setting had not actually been changed yet.
+- The AWS CLI saved the private key for the server as one long line instead of a proper key file, so SSH rejected it with `invalid format`. I rebuilt the file with correct line breaks and restricted its permissions.
+- I could not use Azure because my Azure account was not working, so the server is on AWS EC2 instead. The design is unchanged: a Linux machine with Docker, a public IP and port 80.
+
+**Evidence:**
+- `docs/Screenshots/01-app-running-localhost.png`: the FormFlow page at `http://localhost` with a saved message under "Latest messages" and the footer showing `Frontend version: local-dev | Backend version: local-dev`.
+- `docs/Screenshots/02-health-and-closed-port.png`: the terminal showing the health reply, the version reply, and the refused connection on port 5000.
+
+**Next up:**
+Day 4: commit, tag the images with `sha-` plus the first 7 characters of the commit, push both images to Docker Hub, then start those exact images on the EC2 server and open the app on port 80 from the public address.
