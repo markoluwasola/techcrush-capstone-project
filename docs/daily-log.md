@@ -223,12 +223,12 @@ Prove that a bad version can be replaced by the last good one, on the real serve
 
 **What I did:**
 - Confirmed the server had one version live and no `previous_tag` file, which is the correct starting state: the first deploy has nothing to go back to.
-- Built and pushed a second version, tagged with the commit it came from, so there were two real tags to move between.
-- Ran `./deploy.sh <new tag>` on the server. The script saved the outgoing tag into `previous_tag` before swapping `IMAGE_TAG`, so the way back was recorded automatically rather than remembered.
+- Built and pushed a second version, `sha-dadfa8e`, from commit `dadfa8e`, so there were two real tags to move between.
+- Ran `./deploy.sh sha-dadfa8e` on the server. The script saved the outgoing tag into `previous_tag` before swapping `IMAGE_TAG`, so the way back was recorded automatically rather than remembered.
 - Checked `/api/version` to confirm the new tag was live.
 - Ran `./rollback.sh` with no argument. It read `previous_tag` and handed that tag to `deploy.sh` with the action word `ROLLBACK`.
 - Checked `/api/version` again, from my laptop, to confirm the public address had gone back.
-- Ran `./deploy.sh <new tag>` once more to return to the current version, so the demo ends in the state the submission should be in.
+- Ran `./deploy.sh sha-dadfa8e` once more to return to the current version, so the demo ends in the state the submission should be in.
 - Read `deploy-history.log` and kept the lines as evidence.
 
 **What I used:**
@@ -247,6 +247,30 @@ Prove that a bad version can be replaced by the last good one, on the real serve
 - There was nothing to roll back to at first: one tag, no `previous_tag`. That is not a bug, it is the first deploy behaving correctly. It does mean the rollback can only be demonstrated once a second version exists, which is why this task came after the publish task and not before it.
 
 **Evidence:**
+
+The server's own log, copied from `/opt/formflow/deploy-history.log`:
+
+```
+2026-12-06T22:40:41Z DEPLOY sha-65fc048 OK by=ubuntu run=manual
+2026-12-07T23:37:39Z DEPLOY sha-dadfa8e OK by=ubuntu run=manual
+2026-12-07T23:37:51Z ROLLBACK sha-65fc048 OK by=ubuntu run=manual
+2026-12-07T23:38:02Z DEPLOY sha-dadfa8e OK by=ubuntu run=manual
+```
+
+Read the four lines in order: the original deploy, the new version going live, the rollback to the old version 12 seconds later, and the new version going live again 11 seconds after that. Every line says `OK` because the health check confirmed the exact tag each time.
+
+The public address agreed with the log at each step. After the rollback, `curl http://13.62.42.190/api/version` returned `{"version":"sha-65fc048"}`. After the deploy forward it returned `{"version":"sha-dadfa8e"}`, and `/version.txt` on the frontend said `sha-dadfa8e` as well, so both tiers reported the same version.
+
+Checks made from outside the server afterwards:
+
+| Check | Result |
+|---|---|
+| `GET /` | HTTP 200 |
+| `GET /api/version` | `sha-dadfa8e` |
+| `GET /version.txt` | `sha-dadfa8e` |
+| `GET /api/health` | `database up`, `status ok` |
+| `GET :5000/api/health` | curl exit 28, timed out, so the port is closed |
+
 - `docs/Screenshots/07-rollback-proof.png`: `deploy-history.log` showing the deploy, the rollback and the deploy forward, with the matching `/api/version` replies.
 
 ---

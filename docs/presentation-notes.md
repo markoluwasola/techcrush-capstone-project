@@ -109,7 +109,7 @@ Run it in this order. Every step proves one claim.
 
 1. **Open http://13.62.42.190**, type a message, press Send.
    *Claim: it works, and it stores data.* Point at the footer: the frontend and
-   backend both report `sha-65fc048`.
+   backend both report the same tag.
 
 2. **In Git Bash:**
    ```bash
@@ -221,6 +221,13 @@ tested, tagged image and a verified deployment, or nothing.
 The tag. It is derived from the commit, baked into the image at build time, and
 the deploy only succeeds if the running app reports that exact string.
 
+**The running version is not the newest commit. Why?**
+Because the commits after it are documentation only. The image is built from code,
+and the code has not changed since that commit. Rebuilding for a change to a
+Markdown file would create a version with no code difference, which proves nothing
+and makes the history noisier. The tag names the commit the image was built from,
+and that statement stays true.
+
 **What is the weakest part of the design?**
 Port 22 is open to the whole internet, because GitHub's runner addresses are not
 fixed. The right fix is a bastion host or AWS Systems Manager Session Manager so
@@ -256,7 +263,7 @@ disagree, that is a broken deploy, and you can see it in one screenshot.
 |---|---|
 | Public address | http://13.62.42.190 |
 | Instance | AWS EC2 `t3.small`, Ubuntu 24.04, `eu-north-1` |
-| Current version tag | read it from the footer before you start |
+| Current version tag | read it from the footer before you start (at the time of writing, `sha-dadfa8e`) |
 | Commit behind it | the first 7 characters of the tag |
 | Backend port (internal) | 5000 |
 | Database port (internal) | 5432 |
@@ -264,6 +271,8 @@ disagree, that is a broken deploy, and you can see it in one screenshot.
 | GitHub secrets | 7 |
 | Pipeline jobs | 2 (build-test-push, deploy) |
 | Deploy history location | `/opt/formflow/deploy-history.log` |
+| Rollback proven | 8 Dec, DEPLOY then ROLLBACK then DEPLOY, all `OK`, 12 seconds apart |
+| Database data location | Docker volume `db_data`, untouched by a rollback |
 
 ---
 

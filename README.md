@@ -125,6 +125,20 @@ deployed**. Every attempt is appended to `deploy-history.log`.
 `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`, `VM_HOST`, `VM_USER`,
 `VM_SSH_PRIVATE_KEY`, `VM_HOST_FINGERPRINT`, `DB_PASSWORD`.
 
+They must be saved under **Settings > Secrets and variables > Actions**, on the
+**Secrets** tab, as **repository** secrets. Three neighbouring pages look almost
+identical and the workflow cannot see anything saved there:
+
+| Page | Why the workflow cannot see it |
+|---|---|
+| Variables tab | read as `vars.NAME`, not `secrets.NAME` |
+| Codespaces secrets | belong to Codespaces, not to Actions |
+| Environment secrets | only visible to a job that declares that environment |
+
+If a run stops at step 3 with `Missing GitHub Actions secrets`, check the address
+of the page you used. It must contain `/settings/secrets/actions`, and the list of
+saved names should be visible on that page after you add each one.
+
 ## Known weaknesses
 
 These are recorded on purpose, because a system you cannot criticise is a system
