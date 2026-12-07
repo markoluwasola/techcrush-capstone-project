@@ -13,103 +13,93 @@
 
 **Tools:** Docker, Docker Compose, Docker Hub, GitHub Actions, a Linux VM, Azure App Service, VS Code and PowerShell.
 
-**Timeline:** Exams end on 3 Dec. The project is due about a week after, around 10 Dec. During exams I am doing small daily tasks (design worksheets and setup), and the heavy building starts after exams.
+**Timeline:** Submission and presentation are on Wednesday 9 December 2026. The work is therefore written up as a list of **tasks**, not days, because several tasks were finished in one sitting.
 
-**How I am documenting:** I am keeping a daily log with a screenshot evidence section, and I will write a short README at the end.
+**How I am documenting:** I am keeping this build log with a screenshot evidence section, plus a README and a design worksheet.
 
 ---
 
-## Day 1: Repo setup
+## Task 1: Repo setup
 **Date:** 24 Nov 2026
 **Project:** Both
 
-**Today's task:**
-Today is day 1 of me working on my TechCrush capstone project. I have about two and a half weeks to complete it. I have decided to use an AI to break the project down into a day-by-day plan, and I'll be starting the first week and a half light because I'm a university student in the middle of exams. When they end, that is when the heavy lifting starts.
-
-For today's task, I made my working directories: a folder for my daily logs, evidence, app, and workflow.
+**The task:**
+Create the working folders and get the repo onto GitHub, so every later task has somewhere to land.
 
 **What I did:**
-- Made the folders (app, docs, screenshots and .github/workflows)
-- Created the daily-log.md file and the placeholder files
-- Initialised the Git repo and pushed it to GitHub
+- Made the folders: `app`, `docs`, `screenshots`, `.github/workflows`.
+- Created `docs/daily-log.md` and the placeholder files.
+- Initialised the Git repo and pushed it to GitHub.
 
-**What gave me issues:**
-- I created the GitHub repo with the "Add README" option on before pushing, so GitHub already had a commit my laptop didn't. A normal push would have been rejected because the two histories didn't match.
-- I fixed it by connecting the repo with `git remote add origin`, then running `git pull origin main --allow-unrelated-histories` to merge GitHub's README with my local files, and then `git push -u origin main`.
-- A text editor opened asking for a merge message and the terminal looked stuck ("Waiting for your editor to close the file"). I saved and closed the `MERGE_MSG` tab and the merge finished.
-I used `mkdir` to make the folders, `cd` to move through them, and a command I learnt today, `New-Item`, which is used to make a new item/file.
+**What I used:**
+- `mkdir` to make folders, `cd` to move through them, `New-Item` to create files.
+- `git remote add origin`, `git pull origin main --allow-unrelated-histories`, `git push -u origin main`.
+- `code .` to reopen VS Code inside the current folder.
 
 **What I found out:**
-- `New-Item` is a way to create files, which makes it easier to create several files in one command.
-- `code .` reopens VS Code inside the folder you are working in/just made.
+- `New-Item` creates files, which is faster than making them one at a time in the editor.
+- `code .` reopens VS Code in whatever folder the terminal is sitting in.
 
 **What gave me issues:**
-- Nothing gave me any issues today (so far).
+- I created the GitHub repo with the "Add README" option switched on, so GitHub already had a commit my laptop did not. A normal push was rejected because the two histories did not match.
+- I fixed it by adding the remote, pulling with `--allow-unrelated-histories` to merge GitHub's README into my local files, then pushing.
+- A text editor opened asking for a merge message and the terminal looked stuck ("Waiting for your editor to close the file"). Saving and closing the `MERGE_MSG` tab let the merge finish.
 
 **Evidence:**
 - `docs/Screenshots/d1-folder-structure.png`: the project folders and files created in VS Code
 - `docs/Screenshots/d1-github-repo.png`: the repo on GitHub showing the same folders
 
-**Next up (Day 2, Wed 25 Nov, about 20 minutes):**
-Set up Docker.
-1. Create a free account at hub.docker.com. Docker Hub is the online store where my app's images will be kept.
-2. Create an access token (Account Settings, then Personal access tokens, then Generate new token). It is a password-like key for tools and pipelines, and I will keep it private and never put it in the repo.
-3. In the VS Code terminal, run `docker --version` to check that Docker is installed, then `docker run hello-world` to confirm it works.
-4. Take a screenshot of the "Hello from Docker!" message as `docs/Screenshots/d2-docker-works.png`.
-
 ---
 
-## Day 2: Docker setup
-**Date:** 28 Nov 2026 (finished the write-up on 1 Dec 2026)
+## Task 2: Docker setup
+**Date:** 28 Nov 2026 (write-up finished 1 Dec 2026)
 **Project:** Both
 
-**Today's task:**
-Today is day 2 of my TechCrush capstone project. My task was to set up Docker and make sure it actually works on my laptop before I start building anything. I also had to take screenshots as evidence.
+**The task:**
+Install Docker and prove it works on my laptop before building anything, then take screenshots as evidence.
 
 **What I did:**
 - Installed Docker Desktop (version 4.100.1, Docker 29.9.3).
-- Hit a prerequisite error during the install, so I opened PowerShell as administrator and ran `wsl --install`, restarted my laptop, then reinstalled Docker Desktop with the Per-user option and WSL 2.
-- Ran `docker --version` to check that Docker was installed.
-- Ran `docker info --format '{{.ServerVersion}}'` to check that the Docker engine was running.
+- Hit a prerequisite error during the install, so I opened PowerShell as administrator and ran `wsl --install`, restarted the laptop, then reinstalled Docker Desktop with the Per-user option and WSL 2.
+- Ran `docker --version` to check Docker was installed.
+- Ran `docker info --format '{{.ServerVersion}}'` to check the engine was running.
 - Ran `docker run hello-world` to confirm Docker could download an image and start a container.
-- Took screenshots of the terminal and Docker Desktop as evidence.
+- Took screenshots of the terminal and of Docker Desktop.
 
 **What I used:**
 - Docker Desktop, PowerShell, and WSL 2 (Windows Subsystem for Linux, the feature that lets Docker run Linux containers on Windows).
 - `wsl --install` to enable the Linux feature Docker needs.
-- `docker --version`, `docker info --format '{{.ServerVersion}}'` and `docker run hello-world` to check each part.
+- `docker --version`, `docker info --format '{{.ServerVersion}}'`, `docker run hello-world`.
 
 **What I found out:**
-- Docker has two parts that have to work together: the Docker Desktop app with its engine, and the `docker` command in the terminal. If Docker Desktop is not open, the command cannot reach the engine.
-- An image is like a template, and a container is a running copy made from that image.
-- `docker run hello-world` downloaded the image, created a container, printed the message, and then the container stopped because its one job was finished.
-- I found out that doing is how you actually know whether you know something or not. In class I was very confident it was easy, but when I tried it myself I had to search up a lot.
+- Docker has two parts that must work together: the Docker Desktop app with its engine, and the `docker` command in the terminal. If Docker Desktop is not open, the command cannot reach the engine.
+- An image is a template, and a container is a running copy made from that image.
+- `docker run hello-world` downloaded the image, created a container, printed the message, then the container stopped because its one job was finished.
+- Doing is how you find out whether you know something. In class I was confident this was easy; doing it myself needed a lot of searching.
 
 **What gave me issues:**
-- `docker` was not recognised at first because Docker was not installed on my laptop.
-- The Docker installer said “One prerequisite is not fulfilled”. The missing piece was the Virtual Machine Platform feature.
-- I fixed that by running `wsl --install` in administrator PowerShell, restarting, and then reinstalling Docker Desktop with the Per-user option and WSL 2.
-- `docker run hello-world` then failed with “failed to connect to the docker API” because Docker Desktop was not open. Opening Docker Desktop and waiting for the engine to start fixed it.
+- `docker` was not recognised at first because Docker was not installed.
+- The installer said "One prerequisite is not fulfilled". The missing piece was the Virtual Machine Platform feature.
+- Fixed by running `wsl --install` in an administrator PowerShell, restarting, then reinstalling Docker Desktop with the Per-user option and WSL 2.
+- `docker run hello-world` then failed with "failed to connect to the docker API" because Docker Desktop was not open. Opening it and waiting for the engine fixed that.
 
 **Evidence:**
-- `docs/Screenshots/d2-docker-works.png`: the terminal showing `docker --version`, the engine version from `docker info`, and the “Hello from Docker!” message.
+- `docs/Screenshots/d2-docker-works.png`: the terminal showing `docker --version`, the engine version, and the "Hello from Docker!" message.
 - `docs/Screenshots/d2-docker-desktop.png`: Docker Desktop open with the engine running.
 
-**Next up:**
-Day 3: Worksheet 2.1 — tier boundaries for FormFlow. Write the app sentence, the three “owns” lines, and the three “must never” lines.
 ---
 
-## Day 3: FormFlow running locally, and the deployment VM created
+## Task 3: Run the three tiers locally, and create the server
 **Date:** 6 Dec 2026
 **Project:** Project 1 (Dockerized 3-tier app with CI/CD)
 
-**Today's task:**
-Get all three parts of FormFlow (frontend, backend, database) running on my own laptop from the starter folder, prove that only the frontend is reachable from outside, and take screenshots. I also created the Linux server that will host the app.
+**The task:**
+Get all three parts of FormFlow (frontend, backend, database) running on my own laptop from the starter folder, prove that only the frontend is reachable from outside, and take screenshots. Also create the Linux server that will host the app.
 
 **What I did:**
-- Copied the instructor's `formflow` starter folder into my existing capstone repo, so my Git history and daily log stayed in one place. I deleted the empty `app` folder from Day 1 because the real tiers are `frontend`, `backend` and the `db` service.
+- Copied the instructor's `formflow` starter folder into my existing capstone repo, so my Git history and build log stayed in one place. I deleted the empty `app` folder from Task 1 because the real tiers are `frontend`, `backend` and the `db` service.
 - Created `.env` with my Docker ID, the database name, the database user, a 24-character password and port 80. `.env` is listed in `.gitignore`, so Git never sees it.
-- Ran `docker compose up --build -d`. Docker pulled `postgres:16-alpine`, built my backend image from `python:3.12-slim` with Flask, gunicorn and psycopg2, and built my frontend image from `nginx:1.27-alpine`.
+- Ran `docker compose up --build -d`. Docker pulled `postgres:16-alpine`, built the backend image from `python:3.12-slim` with Flask, gunicorn and psycopg2, and built the frontend image from `nginx:1.27-alpine`.
 - Ran `docker compose ps` and confirmed the database and backend were `healthy` and the frontend was up on `0.0.0.0:80`.
 - Opened `http://localhost`, typed a name, an email and a message, and pressed Send. The message was saved and appeared under "Latest messages", and the footer showed `local-dev` for both the frontend and the backend.
 - Ran `curl http://localhost/api/health`, `curl http://localhost/api/version`, and `curl -m 5 http://localhost:5000/api/health`.
@@ -121,7 +111,7 @@ Get all three parts of FormFlow (frontend, backend, database) running on my own 
 - `docker compose ps` to read the health of each container.
 - `curl` to test the API from outside the containers.
 - `docker compose down` to stop everything without deleting the database volume.
-- AWS CLI: `run-instances`, `authorize-security-group-ingress`, `allocate-address` and `associate-address`.
+- AWS CLI: `run-instances`, `authorize-security-group-ingress`, `allocate-address`, `associate-address`.
 
 **What I found out:**
 - The three containers sit on two networks. `frontend_net` joins the frontend to the backend. `backend_net` joins the backend to the database and is marked `internal`, so it has no route to the internet at all.
@@ -131,13 +121,49 @@ Get all three parts of FormFlow (frontend, backend, database) running on my own 
 - `docker compose down` keeps the data because the database writes to a named volume (`db_data`). Only `down -v` deletes it.
 
 **What gave me issues:**
-- Docker Desktop refused to start with "Windows hypervisor is not running". My CPU had virtualization switched on in firmware, but Windows itself was not launching its hypervisor. The boot setting `hypervisorlaunchtype` was `Off`. I changed it with `bcdedit /set hypervisorlaunchtype auto` in an administrator PowerShell and restarted the laptop. My first restart did nothing because the setting had not actually been changed yet.
+- Docker Desktop refused to start with "Windows hypervisor is not running". My CPU had virtualization switched on in firmware, but Windows itself was not launching its hypervisor. The boot setting `hypervisorlaunchtype` was `Off`. I changed it with `bcdedit /set hypervisorlaunchtype auto` in an administrator PowerShell and restarted. My first restart did nothing because the setting had not actually been changed yet.
 - The AWS CLI saved the private key for the server as one long line instead of a proper key file, so SSH rejected it with `invalid format`. I rebuilt the file with correct line breaks and restricted its permissions.
 - I could not use Azure because my Azure account was not working, so the server is on AWS EC2 instead. The design is unchanged: a Linux machine with Docker, a public IP and port 80.
 
 **Evidence:**
-- `docs/Screenshots/01-app-running-localhost.png`: the FormFlow page at `http://localhost` with a saved message under "Latest messages" and the footer showing `Frontend version: local-dev | Backend version: local-dev`.
+- `docs/Screenshots/01-app-running-localhost.png`: the FormFlow page at `http://localhost` with a saved message and the footer showing `local-dev` for both frontend and backend.
 - `docs/Screenshots/02-health-and-closed-port.png`: the terminal showing the health reply, the version reply, and the refused connection on port 5000.
 
-**Next up:**
-Day 4: commit, tag the images with `sha-` plus the first 7 characters of the commit, push both images to Docker Hub, then start those exact images on the EC2 server and open the app on port 80 from the public address.
+---
+
+## Task 4: Publish the images and deploy to the server
+**Date:** 7 Dec 2026
+**Project:** Project 1
+
+**The task:**
+Tag both images with the commit they were built from, push them to Docker Hub, then start those exact images on the EC2 server and prove the app answers on the public address, port 80 only.
+
+**What I did:**
+- Committed the work first, because the tag is derived from the commit: `git rev-parse --short=7 HEAD` gave `65fc048`.
+- Built both images with `IMAGE_TAG=sha-65fc048` so the version string is baked into the images at build time, not read from a file at runtime.
+- Logged in to Docker Hub with an access token (not the account password) and pushed both images.
+- Confirmed at the registry that both tags exist and that the repos are public, because the server pulls without logging in.
+- Copied the deploy scripts to `/opt/formflow` on the server and created the server's `.env` with `env-sync.sh`, which takes the password on stdin so it never appears in the shell history.
+- Ran `./deploy.sh sha-65fc048` on the server.
+- Tested from my laptop: `http://13.62.42.190/`, `/api/version`, `/api/health`, `/version.txt`, and `:5000` which must fail.
+
+**What I used:**
+- `docker compose push` with `IMAGE_TAG` set.
+- `scp` and `ssh` with the key pair for the server.
+- `env-sync.sh` to write `/opt/formflow/.env` (permissions 600) from values passed on stdin.
+- `deploy.sh`, which pulls the tag, records the previous tag, swaps `IMAGE_TAG` in `.env`, starts the containers, then polls the health endpoint until it returns the new tag.
+
+**What I found out:**
+- The deploy script's health check does not just ask "is it up". It asks `/api/version` whether it is serving **this exact tag**. That is what makes a deploy provable instead of hopeful.
+- `deploy-history.log` writes one line per attempt: timestamp, action, tag, result, user, run ID. The run ID is `manual` today and becomes the GitHub run ID once the pipeline deploys.
+- The version string is baked in with a Docker build argument (`ARG APP_VERSION` in the Dockerfile). The frontend writes it to `version.txt`; the backend keeps it in an environment variable. Both therefore report the tag the image was built with.
+- Port 5000 from the internet gives `curl` exit code 28 (timeout), not exit 7 (refused). The security group drops the packets before they reach the machine, so nothing answers and curl gives up. Locally the same test gave exit 7 because the operating system actively refuses. Both mean the port is closed to the outside.
+
+**What gave me issues:**
+- The Docker Hub repositories did not exist yet. The push created them automatically, but I checked afterwards with an anonymous request to the registry: both tags returned HTTP 200, which also proved the repos were public.
+- I pasted a Docker Hub access token at the wrong prompt, so it was typed into PowerShell as a command instead of into `docker login`. The token was visible on screen and in the shell history. I revoked it, generated a new one, logged in properly, and deleted the history line.
+
+**Evidence:**
+- `docs/Screenshots/03-public-app-ec2.png`: the app open at `http://13.62.42.190` with a saved message and the footer showing `sha-65fc048`.
+- `docs/Screenshots/04-deploy-proof.png`: the terminal showing `/api/version`, `/api/health`, and the deploy history line on the server.
+- `docs/Screenshots/05-dockerhub-tags.png`: the Docker Hub repo showing the `sha-65fc048` tag and public visibility.
