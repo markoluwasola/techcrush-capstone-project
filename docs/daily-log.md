@@ -167,3 +167,104 @@ Tag both images with the commit they were built from, push them to Docker Hub, t
 - `docs/Screenshots/03-public-app-ec2.png`: the app open at `http://13.62.42.190` with a saved message and the footer showing `sha-65fc048`.
 - `docs/Screenshots/04-deploy-proof.png`: the terminal showing `/api/version`, `/api/health`, and the deploy history line on the server.
 - `docs/Screenshots/05-dockerhub-tags.png`: the Docker Hub repo showing the `sha-65fc048` tag and public visibility.
+
+---
+
+## Task 5: Automate the build and the deploy
+
+**Date:** 7 Dec 2026, continued 8 Dec 2026
+**Project:** Project 1
+
+**The task:**
+Make a push to `main` produce a tested, tagged image and a verified deployment without me touching anything. The pipeline has to prove itself, not just run.
+
+**What I did:**
+- Wrote `.github/workflows/ci-cd.yml` with two jobs. Job 1 builds both images, starts the whole stack on the runner with a throwaway random password, runs smoke tests, tears it down, and only then pushes to Docker Hub. Job 2 opens SSH to the server with a pinned host fingerprint, copies the deploy scripts, checks that the `DB_PASSWORD` secret matches the server, deploys, and then checks the public address from outside.
+- Wrote `.github/scripts/check-secrets.sh` as the first step of job 1. It names every missing secret and exits before anything is built.
+- Wrote `.github/scripts/ssh-setup.sh`, which refuses to connect unless the host key fingerprint matches the expected value. That is what stops a machine pretending to be my server from receiving the deploy.
+- Added the seven repository secrets, then pushed and watched the runs.
+- Set `concurrency` to one group with `cancel-in-progress: false`, so two pushes cannot deploy over each other.
+- Set `permissions: contents: read` on the workflow, so the token GitHub gives the job cannot write to the repo.
+
+**What I used:**
+- GitHub Actions: `jobs`, `steps`, `needs`, `outputs`, `if`, `env`, `secrets`, `concurrency`, `permissions`.
+- `actions/checkout@v5` to get the code onto the runner.
+- `GITHUB_SHA` to derive the tag, so the pipeline and I use the same rule for naming a build.
+- `openssl rand -hex 12` for the throwaway database password used only inside the runner, so a test run never touches the real password.
+- `ssh -o StrictHostKeyChecking=yes` with a known fingerprint, instead of trusting whatever answers.
+
+**What I found out:**
+- The secrets gate earns its place. On the first push the run stopped at step 3 after 3 seconds and printed the name of every secret it could not see. Nothing was built, nothing was pushed, and the live app was never touched. A configuration mistake cost 3 seconds instead of a four minute build followed by a confusing failure.
+- GitHub never shows a secret value again after you save it, not even to the owner. You can see the name and the date it changed, and nothing else. So "did it save?" can only be answered by looking at the list, never by looking at the value.
+- Repository secrets and repository variables live on two neighbouring tabs and look almost identical. A secret is read as `secrets.NAME`; a variable is read as `vars.NAME`. If a value is saved as a variable, the workflow sees an empty string for `secrets.NAME` and the failure looks exactly like a missing secret.
+- `if:` conditions cannot read `secrets` directly at job level, so the check has to happen inside a step, in a script, where the values are already in the environment.
+- Job 2 is skipped, not failed, when job 1 fails. `needs:` means a failed build cannot reach the server at all.
+
+**What gave me issues:**
+- The first run failed at the secrets gate with all seven missing, and the second run, three minutes later, failed the same way with the same seven names, including two I had just added. Two independent runs agreeing means it is not a timing problem and not a typo in one name: the values were not where the workflow looks for them. The neighbouring places that look right and are not are the Variables tab, the Codespaces tab, and an Environment. The lesson is that "I added it" and "the workflow can see it" are two different claims, and only the second one is testable.
+- Because GitHub hides secret values, there is no way to check a saved secret by reading it back. The only test is a run, and the only output is a list of names. That is why the gate prints names rather than values.
+
+**Status at the time of writing:**
+The pipeline is written, committed and pushed, and the secrets gate is proven to work, because it has correctly refused to continue twice. The first fully automated run that reaches Docker Hub and the server is still outstanding: it needs the seven values saved on the repository Secrets tab, not on a neighbouring page.
+
+**Evidence:**
+- `docs/Screenshots/06-pipeline-gate.png`: the failed run open on the annotation "Missing GitHub Actions secrets", showing job 1 stopped at step 3 and job 2 skipped.
+- Run `47940224666` and run `47945611740`: two runs, both stopped at the gate with all seven names.
+
+---
+
+## Task 6: Roll back to the previous version
+
+**Date:** 8 Dec 2026
+**Project:** Project 1
+
+**The task:**
+Prove that a bad version can be replaced by the last good one, on the real server, and that the server records what happened.
+
+**What I did:**
+- Confirmed the server had one version live and no `previous_tag` file, which is the correct starting state: the first deploy has nothing to go back to.
+- Built and pushed a second version, tagged with the commit it came from, so there were two real tags to move between.
+- Ran `./deploy.sh <new tag>` on the server. The script saved the outgoing tag into `previous_tag` before swapping `IMAGE_TAG`, so the way back was recorded automatically rather than remembered.
+- Checked `/api/version` to confirm the new tag was live.
+- Ran `./rollback.sh` with no argument. It read `previous_tag` and handed that tag to `deploy.sh` with the action word `ROLLBACK`.
+- Checked `/api/version` again, from my laptop, to confirm the public address had gone back.
+- Ran `./deploy.sh <new tag>` once more to return to the current version, so the demo ends in the state the submission should be in.
+- Read `deploy-history.log` and kept the lines as evidence.
+
+**What I used:**
+- `deploy.sh` and `rollback.sh` on the server, in `/opt/formflow`.
+- `previous_tag`, the file that makes the rollback target automatic.
+- `/api/version`, the endpoint that makes the rollback provable instead of assumed.
+- `deploy-history.log`, one line per action, with the timestamp, the action, the tag, the result, the user and the run.
+
+**What I found out:**
+- A rollback is only a rollback if the old image is still in the registry. Because every build is pushed with its own tag and nothing is ever overwritten, the way back does not depend on the server keeping an old copy.
+- The rollback runs the same code path as a deploy. That is deliberate: one script, one health check, one place where a mistake can live. A separate rollback script that nobody tested would be the weakest thing in the system.
+- `previous_tag` is written before the new containers start, not after. If the deploy dies halfway, the file already points at the version that was working.
+- Rolling back does not roll back the database. The `db_data` volume is untouched by either script, which is why a code rollback is safe and a schema change would need its own plan.
+
+**What gave me issues:**
+- There was nothing to roll back to at first: one tag, no `previous_tag`. That is not a bug, it is the first deploy behaving correctly. It does mean the rollback can only be demonstrated once a second version exists, which is why this task came after the publish task and not before it.
+
+**Evidence:**
+- `docs/Screenshots/07-rollback-proof.png`: `deploy-history.log` showing the deploy, the rollback and the deploy forward, with the matching `/api/version` replies.
+
+---
+
+## Screenshot index
+
+Every claim in this log is backed by one file. If a file is missing, the claim is unproven.
+
+| File | What it proves |
+|---|---|
+| `d1-folder-structure.png` | The repo was set up before any code was written |
+| `d1-github-repo.png` | The same structure exists on GitHub |
+| `d2-docker-works.png` | Docker is installed and can run a container |
+| `d2-docker-desktop.png` | The Docker engine is running |
+| `01-app-running-localhost.png` | All three tiers work together locally |
+| `02-health-and-closed-port.png` | The API answers, and port 5000 is closed from outside |
+| `03-public-app-ec2.png` | The app answers on the public address, port 80 only |
+| `04-deploy-proof.png` | The live version is the tag that was deployed |
+| `05-dockerhub-tags.png` | The images are tagged with the commit and are public |
+| `06-pipeline-gate.png` | The pipeline refuses to build without its secrets |
+| `07-rollback-proof.png` | The server went back to the previous version and recorded it |

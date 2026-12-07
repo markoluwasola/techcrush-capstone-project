@@ -138,9 +138,15 @@ Run it in this order. Every step proves one claim.
 5. **GitHub, Actions tab.** Show the green CI/CD run: job 1 built and tested,
    job 2 deployed and verified the public address.
 
-6. **Rollback.** Actions, Rollback, Run workflow, leave the box empty.
-   *Claim: going back is one click and it is verified, not hoped for.* Then show
-   the new `ROLLBACK` line in `deploy-history.log`.
+6. **Rollback.** On the server, in `/opt/formflow`:
+   ```bash
+   ./rollback.sh
+   ```
+   *Claim: going back is one command and it is verified, not hoped for.* It reads
+   `previous_tag` and reuses the same health check as a deploy. Show the new
+   `ROLLBACK` line in `deploy-history.log`, then `./deploy.sh <tag>` to return to
+   the current version. The same rollback also exists as a workflow
+   (Actions, Rollback, Run workflow), for anyone who should not have a shell.
 
 If something fails during the demo, do not apologise. Say what the failure means
 and read `deploy-history.log`. A person who can diagnose in front of you is more
@@ -171,6 +177,23 @@ cannot be rolled back to reliably. A tag that names a commit can.
 Two layers. `deploy.sh` will not accept a version whose `/api/version` does not
 match, so it rolls back to `previous_tag` by itself. And `rollback.yml` lets a
 human return to any tag on purpose. Both write to `deploy-history.log`.
+
+**What happens if a secret is missing?**
+The pipeline stops at step 3, in about three seconds, and prints the name of
+every secret it cannot see. Nothing is built, nothing is pushed, and the live app
+is never touched. That is why the check is the first step and not the last: a
+configuration mistake should cost seconds, not a four minute build and a
+confusing failure at the end.
+
+**How do you know the workflow can see a secret?**
+Only by running it. GitHub never shows a secret value again after you save it, so
+"I added it" is not evidence. The gate prints names, and a name absent from that
+list is the proof. This is also why the check reports names and never values.
+
+**If you roll back, is the database rolled back too?**
+No. The `db_data` volume is not touched by `deploy.sh` or `rollback.sh`. A code
+rollback is therefore safe. A change to the database schema would need its own
+plan, with its own backup, because that is the one thing a rollback cannot undo.
 
 **Where does the database password live?**
 Three places, and nowhere else: `.env` on my laptop (git-ignored), the
