@@ -113,3 +113,24 @@ exactly like a prompt that is waiting.
   Docker Hub.
 - **The audit trail is what made the check possible.** `deploy-history.log` and
   `/api/version` answered "did anything change?" in seconds.
+
+## 9. Design reflection
+
+The Phase 0 design made this failure less likely, but it did not make it
+impossible, and it made the consequences recoverable. The worksheet's secrets
+plan required the Docker Hub token to exist in only two places, the Windows
+credential store and the GitHub secret `DOCKERHUB_TOKEN`, and to be revocable
+rather than permanent, so a leak had a one-click fix instead of a password reset
+across every system. The versioning plan is what turned the incident into a check
+rather than a guess: because every image carries the commit tag and the server
+records each action in `deploy-history.log`, I could confirm within a minute that
+the registry still held the original `sha-65fc048` digests and that `/api/version`
+still reported that same tag, which proved nothing had been overwritten. The
+weakness the design did not cover is the human step in the middle: the login flow
+has no way to show that a prompt has stopped listening, and the plan assumed the
+operator would confirm that before pasting a secret. If I redesigned it, I would
+remove the interactive prompt entirely and authenticate with
+`docker login --password-stdin` reading from the credential store, so a token can
+never be typed into a dead shell at all. I would also keep the token scoped to
+Read & Write on the two repositories rather than the whole account, so a leak
+costs less even when the human step fails.

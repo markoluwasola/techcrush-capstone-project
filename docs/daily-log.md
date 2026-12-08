@@ -164,8 +164,8 @@ Tag both images with the commit they were built from, push them to Docker Hub, t
 - I pasted a Docker Hub access token at the wrong prompt, so it was typed into PowerShell as a command instead of into `docker login`. The token was visible on screen and in the shell history. I revoked it, generated a new one, logged in properly, and deleted the history line.
 
 **Evidence:**
-- `docs/Screenshots/03-public-app-ec2.png`: the app open at `http://13.62.42.190` with a saved message and the footer showing `sha-65fc048`.
-- `docs/Screenshots/04-deploy-proof.png`: the terminal showing `/api/version`, `/api/health`, and the deploy history line on the server.
+- `docs/Screenshots/03-public-app-ec2.png`: the app open at `http://13.62.42.190` with a saved message and the footer showing `sha-dadfa8e` on both the frontend and the backend.
+- `docs/Screenshots/04-deploy-proof.png`: the terminal showing the four lines of `deploy-history.log` and the `/api/version` reply from the server.
 - `docs/Screenshots/05-dockerhub-tags.png`: the Docker Hub repo showing the `sha-65fc048` tag and public visibility.
 
 ---
@@ -271,7 +271,7 @@ Checks made from outside the server afterwards:
 | `GET /api/health` | `database up`, `status ok` |
 | `GET :5000/api/health` | curl exit 28, timed out, so the port is closed |
 
-- `docs/Screenshots/07-rollback-proof.png`: `deploy-history.log` showing the deploy, the rollback and the deploy forward, with the matching `/api/version` replies.
+- `docs/Screenshots/07-rollback-proof.png`: the `ROLLBACK sha-65fc048 OK` line from `deploy-history.log`, the tag saved in `previous_tag`, and the `/api/version` reply after the return to the current version.
 
 ---
 
