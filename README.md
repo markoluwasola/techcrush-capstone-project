@@ -50,8 +50,8 @@ db        (PostgreSQL 16)   backend_net (internal, no internet route)
 | `.github/workflows/rollback.yml` | Manual rollback to a chosen tag |
 | `docs/design-worksheet.md` | Phase 0 design decisions |
 | `docs/daily-log.md` | Build log, task by task |
+| `docs/incident-report.md` | Incident write-up and design reflection |
 | `docs/Screenshots/` | Evidence |
-| `docs/presentation-notes.md` | What was built, and how to defend it |
 
 ## Run it locally
 
