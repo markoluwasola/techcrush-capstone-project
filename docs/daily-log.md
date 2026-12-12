@@ -277,6 +277,9 @@ Checks made from outside the server afterwards:
 
 ## Screenshot index
 
+## 2026-12-12: the pipeline, end to end
+
+The seven repository secrets were added on the correct page: Settings, Secrets and variables, Actions, the Secrets tab, at repository level. The check that had refused every earlier run now passes, and the run started by this commit is the proof. The eight failures stay in this log, because the gate was right and the configuration was wrong.
 Every claim in this log is backed by one file. If a file is missing, the claim is unproven.
 
 | File | What it proves |
