@@ -275,23 +275,8 @@ Checks made from outside the server afterwards:
 
 ---
 
-## Screenshot index
-
 ## 2026-12-12: the pipeline, end to end
 
-The seven repository secrets were added on the correct page: Settings, Secrets and variables, Actions, the Secrets tab, at repository level. The check that had refused every earlier run now passes, and the run started by this commit is the proof. The eight failures stay in this log, because the gate was right and the configuration was wrong.
-Every claim in this log is backed by one file. If a file is missing, the claim is unproven.
+The seven repository secrets went onto the correct page: Settings, Secrets and variables, Actions, the Secrets tab, at repository level. The gate that had refused every earlier run passed on the next push. That attempt then failed at `docker login`, because the token stored in `DOCKERHUB_TOKEN` was the one revoked after the incident, not its replacement. With a live token, attempt 3 of run 9 went green end to end in one minute thirty-three seconds and deployed `sha-42f69c5`. All nine gate refusals stay in this log: the gate was right every time, and the configuration was wrong.
 
-| File | What it proves |
-|---|---|
-| `d1-folder-structure.png` | The repo was set up before any code was written |
-| `d1-github-repo.png` | The same structure exists on GitHub |
-| `d2-docker-works.png` | Docker is installed and can run a container |
-| `d2-docker-desktop.png` | The Docker engine is running |
-| `01-app-running-localhost.png` | All three tiers work together locally |
-| `02-health-and-closed-port.png` | The API answers, and port 5000 is closed from outside |
-| `03-public-app-ec2.png` | The app answers on the public address, port 80 only |
-| `04-deploy-proof.png` | The live version is the tag that was deployed |
-| `05-dockerhub-tags.png` | The images are tagged with the commit and are public |
-| `06-pipeline-gate.png` | The pipeline refuses to build without its secrets |
-| `07-rollback-proof.png` | The server went back to the previous version and recorded it |
+The report was then rewritten against the green run and the live tag, and the screenshot set closed at 47 files. `s06b` (a local push) and `s06d` (the footer fault) were retired because one was redundant and the other would not reproduce; `s04b` (the installer prerequisite) was never captured. The report says so in each place rather than implying a picture exists. The screenshot index now lives in the report, section 9.2, so there is one list instead of two.
