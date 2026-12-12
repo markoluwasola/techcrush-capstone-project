@@ -72,7 +72,7 @@ A fifth, for the audit trail: `/opt/formflow/deploy-history.log`, one line per d
 ## Notes where the build differs
 
 - The guide provisions the VM on Azure. I built mine on AWS EC2, because my Azure account was not usable. The VM is still a Linux server with Docker, a public IP and port 80, so every other part of the design is unchanged.
-- I used `t3.small` rather than the smallest instance, because the smallest one runs out of memory while building the Python image. I chose the x86_64 architecture because the compose file pins `platform: linux/amd64`, so an ARM instance would have refused to run the images.
+- I used `t3.small` rather than the smallest instance, as a precaution: three containers plus the operating system share the machine, and I wanted headroom rather than the floor of what works. I chose the x86_64 architecture because the compose file pins `platform: linux/amd64`, so an ARM instance would have refused to run the images.
 - Port 22 is open to `0.0.0.0/0` so the pipeline can deploy from GitHub's runners, whose addresses are not fixed. That is a real weakness and I am recording it rather than hiding it; the correct fix is a bastion host or AWS Systems Manager Session Manager.
 - There is no TLS and no load balancer, because the brief requires the app on port 80 only. Adding HTTPS would mean a domain name and a certificate, which is outside the brief.
 - The app is briefly unavailable while the containers restart. That is acceptable here because zero-downtime is the subject of Project 2, not Project 1.

@@ -13,3 +13,8 @@ __pycache__/
 
 # windows folder metadata
 desktop.ini
+
+# working notes: kept on the laptop, never published
+docs/report/open-questions.md
+docs/report/SCREENSHOT-CHECKLIST.md
+docs/report/SCREENSHOT-WALKTHROUGH.md

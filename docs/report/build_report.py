@@ -134,7 +134,7 @@ def draw_diagram(path):
         "One published port in the whole system: 80, on the frontend.",
         "The backend publishes no port, so nothing outside the server can reach it.",
         "backend_net is internal: the database has no route to the internet.",
-        "Images are pulled from Docker Hub by tag, for example sha-dadfa8e.",
+        "Images are pulled from Docker Hub by tag, for example sha-42f69c5.",
     ]
     y = 1034
     for note in notes:
@@ -146,8 +146,8 @@ def draw_diagram(path):
     d.rounded_rectangle([x0, y, x1, y + 150], radius=14, fill="white",
                         outline=border, width=2)
     d.text((cx, y + 20), "Docker Hub  (public registry)", font=f_box, fill=navy, anchor="ma")
-    d.text((cx, y + 72), "formflow-frontend:sha-dadfa8e", font=f_body, fill=grey, anchor="ma")
-    d.text((cx, y + 106), "formflow-backend:sha-dadfa8e", font=f_body, fill=grey, anchor="ma")
+    d.text((cx, y + 72), "formflow-frontend:sha-42f69c5", font=f_body, fill=grey, anchor="ma")
+    d.text((cx, y + 106), "formflow-backend:sha-42f69c5", font=f_body, fill=grey, anchor="ma")
 
     img.save(path, "PNG")
     return path
@@ -428,7 +428,7 @@ def table(rows):
 
 # ---------------------------------------------------------------------- cover
 def cover():
-    para("TECHRUSH CLOUD & DEVOPS BOOTCAMP  \u00b7  GROUP 5  \u00b7  THE COMPULSORY PROJECT",
+    para("TECHCRUSH CLOUD & DEVOPS BOOTCAMP  \u00b7  GROUP 5  \u00b7  THE COMPULSORY PROJECT",
          size=8.5, color=ACCENT, bold=True, space_after=8, before=40)
     para("FormFlow", size=40, color=NAVY, bold=True, space_after=2)
     para("A three-tier application that can prove what version is running",

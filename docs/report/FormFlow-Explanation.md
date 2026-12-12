@@ -25,7 +25,7 @@ The whole project, commit history included, is public here:
 https://github.com/markoluwasola/techcrush-capstone-project
 ```
 
-I have written this document in the first person, in the order I actually did the work, and I have kept the parts that did not go well. A build log that only contains successes is not a build log; it is an advertisement. The pipeline section in particular records a genuine unfinished piece of work, and I would rather write that down than let a marker discover it.
+I have written this document in the first person, in the order I actually did the work, and I have kept the parts that did not go well. A build log that only contains successes is not a build log; it is an advertisement. The pipeline section records nine failed attempts before the one that worked, and the weaknesses in section 8 are still weaknesses; I would rather write both down than let a marker discover them.
 
 ## 1. Overview and architecture
 
@@ -59,7 +59,7 @@ The architecture is written down in two files, and the production one is short e
 
 ## 2. Phase 0 design worksheet
 
-I wrote these decisions down before I built anything. The reason is simple: a system that works by accident cannot be defended, and a design decision that only exists in my head cannot be reviewed. What follows is the worksheet as I wrote it, with a short note at the end about the places where the build ended up different.
+I have to be straight about the timing of this worksheet before I quote it. The file was created on 6 December, in the same commit as the first successful local run, and filled in on 8 December, after that run and after the first pipeline failures. So it is a written record of decisions I had already made and tested, not a document that existed before the first line of code. It is still the design the build rests on, and section 2.4 records where the build departed from it.
 
 ### 2.1 Tier boundaries
 
@@ -138,7 +138,7 @@ The server is trusted by fingerprint, not by address. The pipeline will not send
 
 Two decisions changed once I started, and I am recording both rather than letting them look like oversights.
 
-I chose a `t3.small` instance rather than the smallest available size, because the smallest one ran out of memory while building the Python image. I also chose the x86_64 processor family, because the compose file pins `platform: linux/amd64` — that is the architecture Docker builds for on my Windows laptop — so an ARM machine would have refused to run the images.
+I chose a `t3.small` instance rather than the smallest available size, as a precaution rather than after a failure: three containers, a database and the operating system all share the machine, and I wanted headroom rather than the floor of what works. The server only pulls ready-built images, so the margin is for running the application, not for compiling it. I also chose the x86_64 processor family, because the compose file pins `platform: linux/amd64` — that is the architecture Docker builds for on my Windows laptop — so an ARM machine would have refused to run the images.
 
 The pin itself is there to make the target explicit rather than implied. Without it, Docker builds for whatever the machine happened to be, and an image built on an ARM laptop would be published under a perfectly good tag and then fail on the server with `exec format error`, at the worst possible moment and with an error message that does not mention architecture. One line in the compose file means the build target is a decision I made, not a property of the machine I happened to use.
 
@@ -178,7 +178,7 @@ I use a lot of short words in this document that mean something specific, so her
 | Pipeline | — | The automated sequence in GitHub Actions that builds, tests, pushes and deploys. Each group of steps is a *job*, and jobs run on GitHub's temporary machines called *runners*. |
 | PostgreSQL | — | The relational database, often shortened to Postgres. Version 16 here. |
 | Proxy | — | A server that forwards a request to another server on the client's behalf. nginx proxies `/api` to the backend. |
-| RAM | Random Access Memory | Working memory. The smallest instance size ran out of it while building the Python image. |
+| RAM | Random Access Memory | Working memory. Three containers and the operating system share it, which is part of why the instance is not the smallest size. |
 | Registry | — | A server that stores images and hands them out by name and tag. Docker Hub is the one I use. |
 | Rollback | — | Returning to the last version known to work. It is a deployment in the opposite direction, not a repair. |
 | Runner | — | The temporary machine GitHub creates to run a job. It is thrown away afterwards. |
@@ -291,13 +291,13 @@ docker compose push
 
 The first push was done with those two commands. Once the pipeline worked, the push moved into job 1, so there is no separate picture of `docker compose push`: the evidence for it is the green push step in `s11b` and the three tags that exist on Docker Hub in `s06c`. Running it by hand again at the end would have risked overwriting a pipeline-built image with a laptop-built one under the same tag, which is the ambiguity the tagging weakness in section 8 is about.
 
-SCREENSHOT NEEDED: s10-github-commit-history.png - The repository's commit history on GitHub, showing the commit the tag was taken from at the top
+SCREENSHOT NEEDED: s10-github-commit-history.png - The repository's commit history, with the 6 December commit `65fc048` visible below the later documentation commits
 
 The Docker Hub repositories did not exist yet. The first push created them, which is convenient and slightly alarming: a push can create a public repository without asking. I checked afterwards, without logging in, that both tags were readable, because the server pulls them anonymously and a private repository would have failed at deploy time on the server rather than at push time on my laptop.
 
-SCREENSHOT NEEDED: 05-dockerhub-tags.png - The `formflow-frontend` repository on Docker Hub showing the two `sha-` tags that existed when this was taken and the Public label; the third, `sha-42f69c5`, arrived later with the pipeline and is shown in `s06c`
+SCREENSHOT NEEDED: 05-dockerhub-tags.png - The `formflow-frontend` repository on Docker Hub showing the two `sha-` tags that existed when this was taken; the third, `sha-42f69c5`, arrived later with the pipeline and is shown in `s06c`
 
-SCREENSHOT NEEDED: 05b-dockerhub-backend-tags.png - The `formflow-backend` repository on Docker Hub showing the same two `sha-` tags and the Public label
+SCREENSHOT NEEDED: 05b-dockerhub-backend-tags.png - The `formflow-backend` repository on Docker Hub showing the same two `sha-` tags
 
 SCREENSHOT NEEDED: s06c-dockerhub-public-label.png - Both Docker Hub repositories side by side, each listing three `sha-` tags — `sha-42f69c5`, `sha-dadfa8e`, `sha-65fc048` — with the Public view label visible on each
 
@@ -383,9 +383,9 @@ SCREENSHOT NEEDED: s09-outside-curl-checks.png - The terminal on the laptop show
 
 The last command must fail, and the exit code tells you how. Exit code 28 means curl gave up waiting: the packets were dropped by the firewall, so nothing answered at all. Exit code 7 would mean the machine answered to say no. Both mean the port is closed to the internet, and on the server I got 28 while on my laptop I had got 7 during local testing, because the AWS firewall drops while Windows refuses. I write the difference down because "the command failed" is not evidence; the reason it failed is the evidence.
 
-SCREENSHOT NEEDED: 04-deploy-proof.png - The four lines of `deploy-history.log` together with the `/api/version` reply from the public address, so the recorded tag and the answering tag can be compared
+SCREENSHOT NEEDED: 04-deploy-proof.png - The four lines of `deploy-history.log` read on the server, together with an `/api/version` reply fetched over the server's own loopback, so the recorded tag and the answering tag can be compared
 
-That capture is the whole claim in one picture. The server says what it deployed, the application says what it is running, and they are the same string.
+That capture is the whole claim in one picture. The server says what it deployed, the application says what it is running, and they are the same string. It was taken through an SSH session, so the `curl` inside it runs on the server; the same check from my laptop is the one above.
 
 And the same claim in a browser, from a machine that has never seen the server:
 
@@ -412,7 +412,7 @@ SCREENSHOT NEEDED: s08b-rollback-sh-output.png - A rollback and the return in on
 
 SCREENSHOT NEEDED: 07-rollback-proof.png - The `ROLLBACK sha-65fc048 OK` line from `deploy-history.log`, the tag held in `previous_tag`, and the `/api/version` reply after returning forward from it
 
-The four lines of history are the complete record of the project's deployments, copied from the server:
+The four lines taken on 7 December, before the pipeline added a fifth, are the record of the project's hand-run deployments, copied from the server:
 
 ```
 2026-12-06T22:40:41Z DEPLOY sha-65fc048 OK by=ubuntu run=manual
@@ -504,10 +504,10 @@ Now the part I have to be exact about, because it took nine runs and it is where
 Three distinct faults, found in that order, and each one only visible once the previous was cleared:
 
 1. **Nine runs died at the gate.** The seven required secrets did not exist on the repository's Secrets page. The gate named all seven, every time, and it was right every time.
-2. **With the secrets in place, the login failed.** `docker login` answered `unauthorized: incorrect username or password`: the token stored in `DOCKERHUB_TOKEN` was the one I had revoked after the leak in section 6.7, not its replacement. The gate had done its job and passed the run on to a fault it could not see.
+2. **With the secrets in place, the login failed.** `docker login` answered `unauthorized: incorrect username or password`: the token stored in `DOCKERHUB_TOKEN` was the one I had revoked after the leak in section 7.1, not its replacement. The gate had done its job and passed the run on to a fault it could not see.
 3. **With a live token, the whole thing worked.** Attempt 3 went green: job 1 built, started the application on the runner, ran its smoke tests against `localhost:8080`, and pushed both images; job 2 opened SSH against the pinned fingerprint, checked `DB_PASSWORD` against the server's `.env`, deployed, and then fetched the public address and compared the tag it returned with the tag it had just deployed.
 
-That third run is what makes the earlier nine worth keeping in the table. A gate that has only ever passed is decoration; a gate with eight recorded refusals is a control that has been tested by reality.
+That third run is what makes the earlier nine worth keeping in the table. A gate that has only ever passed is decoration; a gate with nine recorded refusals is a control that has been tested by reality.
 
 Two details in the green run are worth reading correctly rather than assuming. The log line reads `Address checked: http://***` — GitHub masks any string that matches a secret value, and `VM_HOST` holds the address, so the address is redacted in the log while the check itself ran against it. And the run was attempt 3 because it was re-run twice with one value changed between attempts, which is the reason the history above is trustworthy: nothing went green by luck.
 
@@ -822,7 +822,7 @@ SCREENSHOT NEEDED: s12-vscode-rollback-sh.png - `deploy/rollback.sh` open in VS 
 
 ## 6. Challenges and how I solved them
 
-These are the problems that actually cost me time, in the order they appeared. For each one: the symptom I saw, what I checked, what the cause turned out to be, and what fixed it. The screenshots are the ones I took at the time, which is why some of them show a laptop still in a broken state.
+These are the problems that actually cost me time, in the order they appeared. For each one: the symptom I saw, what I checked, what the cause turned out to be, and what fixed it. Most of the screenshots were taken at the time, which is why some show a laptop still in a broken state. The SSH one is the exception: it reproduces the failure with a deliberately broken copy of the key, and its caption says so.
 
 ### 6.1 "docker" is not recognised
 
@@ -876,7 +876,7 @@ SCREENSHOT NEEDED: s04c-docker-api-error.png - The `failed to connect to the doc
 
 **What I learned.** Verify the change, not the command. I typed something that looked right, restarted, and wasted a reboot because I never confirmed the setting had moved.
 
-SCREENSHOT NEEDED: s04d-hypervisor-error.png - The hypervisor error in Docker Desktop, and `bcdedit` output showing `hypervisorlaunchtype` set to `Auto`
+SCREENSHOT NEEDED: s04d-hypervisor-error.png - The `bcdedit /enum '{current}'` output showing `hypervisorlaunchtype` set to `Auto`, which is the check after the fix; the Docker Desktop error is not in this capture
 
 ### 6.5 The SSH key was rejected with "invalid format"
 
@@ -890,15 +890,17 @@ SCREENSHOT NEEDED: s04d-hypervisor-error.png - The hypervisor error in Docker De
 
 **What I learned.** SSH refusing a readable key is not an obstacle, it is the feature. A private key that other accounts can read is not private.
 
-SCREENSHOT NEEDED: s04e-ssh-key-invalid-format.png - The `invalid format` error, and the same SSH command succeeding after the key is rebuilt with correct line breaks (no key content visible)
+The capture below is a reproduction rather than a photograph of the original failure: the broken key was deleted, so I recreated the condition with a deliberately corrupted copy and kept the real key out of the picture.
+
+SCREENSHOT NEEDED: s04e-ssh-key-invalid-format.png - A deliberately broken copy of the key reproducing `invalid format`, and then the real key succeeding (no key content visible)
 
 ### 6.6 The pipeline stopped with "Missing GitHub Actions secrets"
 
-**Symptom.** Run 1 stopped at step 3 after three seconds with `Missing GitHub Actions secrets:` and the names of all seven. Runs 2 to 8 did the same, on eight different commits. Run 9's first attempt did it again. Nine refusals, all identical, all naming the same seven secrets.
+**Symptom.** Run 1 stopped at step 3 after three seconds with `Missing GitHub Actions secrets:` and the names of all seven. Runs 2 to 8 did the same, each on a new commit. Run 9's first attempt did it again. Nine refusals, all identical, all naming the same seven secrets.
 
-**What I checked.** First, whether the secret *names* matched exactly, capital letters included. Then the page I had used. GitHub has four places that look almost the same: repository **Secrets**, repository **Variables**, **Codespace** secrets, and **Environment** secrets. A variable is read as `vars.NAME`; a secret is read as `secrets.NAME`; an environment secret is visible only to a job that declares that environment.
+**What I checked.** First, the spelling of the seven names the script demands. Then which page the values had actually been saved on. GitHub has four places that look almost the same: repository **Secrets**, repository **Variables**, **Codespace** secrets, and **Environment** secrets. A variable is read as `vars.NAME`; a secret is read as `secrets.NAME`; an environment secret is visible only to a job that declares that environment.
 
-**Cause.** The seven values were not on the repository's Secrets page at all. The page I had been assuming was configured held exactly one secret, and its name was not one of the seven the workflow reads — which is what the capture in section 4.7 shows. My belief was not "I used the wrong page"; it was the simpler and more embarrassing "I had already done it", and the page said otherwise.
+**Cause.** The seven values were not on the repository's Secrets page at all. The page I had been assuming was configured held exactly one secret, and its name was not one of the seven the workflow reads. My belief was not "I used the wrong page"; it was the simpler and more embarrassing "I had already done it", and the page said otherwise.
 
 **Fix.** Save all seven under Settings, Secrets and variables, Actions, on the **Secrets** tab, as **repository** secrets, with the names typed rather than copied so a hidden trailing space cannot slip in. With the seven in place, attempt 2 got past the gate in three seconds — and stopped again, forty seconds later, at `docker login`, because the token among those seven had been revoked during the incident in 7.1. That is a separate fault with a separate fix, and it is the reason the story does not end at this section.
 
@@ -974,17 +976,17 @@ This one did not expose anything, and it is the more instructive of the two, bec
 
 **Investigation trail.** I checked, in this order, and each check ruled something out.
 
-*Are the names spelled correctly?* I compared the seven names in `check-secrets.sh` against the seven on the settings page, character by character, including capital letters. They matched. That ruled out a typo, and it also ruled out the most common explanation offered in forums.
+*Are the names spelled correctly?* I compared the seven names in `check-secrets.sh` against the names I believed I had saved, character by character, including capital letters. The spellings were right, so this ruled out a typo — but that was as far as the check could go, because the page held one secret and it was not one of the seven. I read the match as confirmation when it was really the first clue.
 
-*Is it a timing problem — did I add them after the run started?* Run 1 failed at 23:01. A later run, twenty-seven minutes after I had "added" them, failed identically. Two independent runs agreeing on all seven names rules out timing: a late secret fixes itself on the next run.
+*Is it a timing problem — did I add them after the run started?* Run 1 failed at the gate, and the second run, three minutes later, failed with the same seven names, including two I had just saved. Two independent runs agreeing on all seven names rules out timing: a late secret fixes itself on the next run.
 
-*Are the secrets arriving but empty?* A secret that exists and is empty is indistinguishable from a missing one in a shell test, so this was the strongest candidate for a while. It is also the least likely, because I had pasted the values rather than typed them.
+*Are the secrets arriving but empty?* A secret that exists and is empty is indistinguishable from a missing one in a shell test, so this was the strongest candidate for a while. It is also the least likely, because a value that has been saved at all usually arrives whole; an empty secret is more often one that was never saved.
 
 *Which page did I actually use?* This is where it turned. GitHub has four places that look almost identical: repository **Secrets**, repository **Variables**, **Codespace** secrets, and **Environment** secrets. Only the first is read as `secrets.NAME` by a workflow like mine. An environment secret exists only for a job that declares that environment, and none of mine do. The distinguishing evidence is the page itself, and when I finally looked at it, the answer was simple and unflattering: the repository's Secrets page held **one** secret, and it was not one of the seven. Not a wrong page — an empty one. Nine runs were asking a correctly configured question about a page where nothing had ever been saved.
 
 **Root cause.** In two layers. The first was configuration that existed only in my head: I believed I had saved the seven values, and I had not. The second was hiding underneath it, and could not be seen until the first was fixed. Once the seven existed, attempt 2 passed the gate in three seconds and died forty seconds later at `docker login` with `unauthorized: incorrect username or password`, because the token I had saved was the one revoked after the leak in 7.1, not its replacement. A gate that stops the run at step 3 never reaches step 4, so a dead credential cannot announce itself while the configuration is still missing. Failures of this kind are sequential: the time to green is the sum of every fault on the path, and each one only becomes visible when the one in front of it is cleared.
 
-**Fix, with before and after.** Before: nine attempts red at the gate, then a tenth red at the registry. After: the seven values saved as **repository** secrets on the **Secrets** tab under Settings, Secrets and variables, Actions — the address contains `/settings/secrets/actions`, and the names are typed rather than pasted so a trailing space cannot hide in them — and `DOCKERHUB_TOKEN` replaced with the token that `docker login` on the laptop had just accepted, proved before it was saved rather than assumed afterwards. Attempt 3 then went green end to end in one minute thirty-three seconds: job 1 built, started the application on the runner, smoke-tested it and pushed both images; job 2 checked the host fingerprint, verified `DB_PASSWORD` against the server's `.env`, deployed `sha-42f69c5`, and confirmed the live tag from outside. `deploy-history.log` recorded that deploy with the GitHub run id in the `run=` field instead of `run=manual`, which is the difference the report can point at.
+**Fix, with before and after.** Before: nine attempts red at the gate, then a tenth red at the registry. After: the seven values saved as **repository** secrets on the **Secrets** tab under Settings, Secrets and variables, Actions — the address contains `/settings/secrets/actions`, and the seven names were checked one by one against `check-secrets.sh` — and `DOCKERHUB_TOKEN` replaced with the token that `docker login` on the laptop had just accepted, proved before it was saved rather than assumed afterwards. Attempt 3 then went green end to end in one minute thirty-three seconds: job 1 built, started the application on the runner, smoke-tested it and pushed both images; job 2 checked the host fingerprint, verified `DB_PASSWORD` against the server's `.env`, deployed `sha-42f69c5`, and confirmed the live tag from outside. `deploy-history.log` recorded that deploy with the GitHub run id in the `run=` field instead of `run=manual`, which is the difference the report can point at.
 
 | Corrective action | Status |
 |---|---|
@@ -1076,8 +1078,8 @@ Every claim in this document that a stranger might want to check is tied to one 
 | `d2-docker-desktop.png` | The Docker engine is running |
 | `s04a-docker-not-recognized.png` | The "not recognised" failure, and that it was fixed |
 | `s04c-docker-api-error.png` | The engine-not-running failure and the fix |
-| `s04d-hypervisor-error.png` | The hypervisor boot setting failure and the fix |
-| `s04e-ssh-key-invalid-format.png` | The SSH key format failure and the fix |
+| `s04d-hypervisor-error.png` | The hypervisor boot setting is `Auto` after the fix |
+| `s04e-ssh-key-invalid-format.png` | A reproduction of the key format failure, and the real key working |
 | `s05a-compose-up-build.png` | All three containers were built and started from one file |
 | `s05b-compose-ps-healthy.png` | Two tiers healthy, one published port, no backend host port |
 | `01-app-running-localhost.png` | The three tiers work together and data is saved and read back |
