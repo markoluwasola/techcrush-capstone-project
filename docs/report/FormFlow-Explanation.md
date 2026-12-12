@@ -365,7 +365,7 @@ OK: sha-42f69c5 is live.
 {"version":"sha-42f69c5"}
 ```
 
-The two tags being equal is not a mistake: this was a re-run of the version already live, done to produce the evidence after the pipeline had deployed it. The deploy that actually changed the tag — `sha-65fc048` to `sha-dadfa8e` on 6 December — is in section 4.6, with its own capture.
+The two tags being equal is not a mistake: this was a re-run of the version already live, done to produce the evidence after the pipeline had deployed it. The deploy that actually changed the tag — `sha-65fc048` to `sha-dadfa8e` on 7 December — is in section 4.6, with its own capture.
 
 Three things happened underneath those five lines, and they are the whole design in operation. Both images were pulled from Docker Hub by tag. The outgoing tag was written to `previous_tag` — but only when the tag actually changes, which is why a re-run of the same version cannot quietly destroy the way back. And the script refused to call the deploy a success until `/api/version` returned `sha-42f69c5`, which is the only test that can catch a container that started but is running a stale image.
 
